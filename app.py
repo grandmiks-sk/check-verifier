@@ -72,19 +72,32 @@ async def extract_transactions(file_data: bytes, media_type: str) -> dict:
     ]
 
     last_error = ""
-    async with httpx.AsyncClient(timeout=60) as client:
+    async with httpx.AsyncClient(timeout=90) as client:
         for model in MODELS:
-            resp = await client.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
-                json={"model": model, "messages": [{"role": "user", "content": content}]},
-            )
-            data = resp.json()
-            if resp.status_code == 200 and "choices" in data:
-                return parse_json(data["choices"][0]["message"]["content"])
-            last_error = data.get("error", {}).get("message", resp.text)[:200]
+            for attempt in range(3):  # до 3 попыток на каждую модель
+                resp = await client.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+                    json={"model": model, "messages": [{"role": "user", "content": content}]},
+                )
+                data = resp.json()
+                if resp.status_code == 200 and "choices" in data:
+                    text = data["choices"][0]["message"]["content"]
+                    result = parse_json(text)
+                    # если транзакций нет но нет и ошибки — сохраним raw текст для отладки
+                    if not result.get("transactions") and not result.get("error"):
+                        result["raw"] = text[:300]
+                    return result
+                # 429 или 502 — пробуем следующую модель
+                if resp.status_code in (429, 502):
+                    last_error = f"{model}: {resp.status_code}"
+                    break
+                # другая ошибка — ждём и повторяем
+                last_error = data.get("error", {}).get("message", "")[:100]
+                import asyncio as _asyncio
+                await _asyncio.sleep(2)
 
-    return {"transactions": [], "error": f"Все модели недоступны: {last_error}"}
+    return {"transactions": [], "error": f"Все модели временно недоступны. Попробуй ещё раз через минуту. ({last_error})"}
 
 
 def compare_transactions(receipt_data: dict, statement_data: dict) -> dict:
