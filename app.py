@@ -15,8 +15,12 @@ API_KEY = os.getenv("OPENROUTER_API_KEY")
 if not API_KEY:
     raise RuntimeError("OPENROUTER_API_KEY не найден. Проверь файл .env")
 
-# Бесплатная модель с поддержкой изображений
-MODEL = "google/gemma-4-31b-it:free"
+# Бесплатные модели с поддержкой изображений (fallback по порядку)
+MODELS = [
+    "nvidia/nemotron-nano-12b-v2-vl:free",
+    "moonshotai/kimi-k2.6:free",
+    "google/gemma-4-31b-it:free",
+]
 
 app = FastAPI(title="Check Verifier")
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -62,38 +66,25 @@ def parse_json(text: str) -> dict:
 
 async def extract_transactions(file_data: bytes, media_type: str) -> dict:
     b64 = base64.standard_b64encode(file_data).decode()
+    content = [
+        {"type": "text", "text": EXTRACT_PROMPT},
+        {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{b64}"}},
+    ]
 
-    # PDF отправляем как документ через base64 URL
-    if media_type == "application/pdf":
-        content = [
-            {"type": "text", "text": EXTRACT_PROMPT},
-            {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{b64}"}},
-        ]
-    else:
-        content = [
-            {"type": "text", "text": EXTRACT_PROMPT},
-            {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{b64}"}},
-        ]
-
+    last_error = ""
     async with httpx.AsyncClient(timeout=60) as client:
-        resp = await client.post(
-            "https://openrouter.ai/api/v1/chat/completions",
-            headers={
-                "Authorization": f"Bearer {API_KEY}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": MODEL,
-                "messages": [{"role": "user", "content": content}],
-            },
-        )
+        for model in MODELS:
+            resp = await client.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers={"Authorization": f"Bearer {API_KEY}", "Content-Type": "application/json"},
+                json={"model": model, "messages": [{"role": "user", "content": content}]},
+            )
+            data = resp.json()
+            if resp.status_code == 200 and "choices" in data:
+                return parse_json(data["choices"][0]["message"]["content"])
+            last_error = data.get("error", {}).get("message", resp.text)[:200]
 
-    if resp.status_code != 200:
-        return {"transactions": [], "error": f"Ошибка API: {resp.status_code} — {resp.text[:200]}"}
-
-    data = resp.json()
-    text = data["choices"][0]["message"]["content"]
-    return parse_json(text)
+    return {"transactions": [], "error": f"Все модели недоступны: {last_error}"}
 
 
 def compare_transactions(receipt_data: dict, statement_data: dict) -> dict:
