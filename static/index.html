@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Верификатор чеков</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1117;
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 32px; }
+
+  .card {
+    background: #1e2130;
+    border: 1px solid #2d3148;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  .card h2 { font-size: 1rem; font-weight: 600; color: #94a3b8; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .05em; }
+
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .upload-grid { grid-template-columns: 1fr; } }
+
+  .drop-zone {
+    border: 2px dashed #374151;
+    border-radius: 10px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: #60a5fa; background: rgba(96,165,250,.06); }
+  .drop-zone.has-file { border-color: #34d399; background: rgba(52,211,153,.06); }
+  .drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .drop-icon { font-size: 2rem; margin-bottom: 8px; }
+  .drop-label { font-size: 0.85rem; color: #64748b; }
+  .drop-label strong { display: block; color: #cbd5e1; margin-bottom: 4px; font-size: 0.95rem; }
+  .file-name { font-size: 0.8rem; color: #34d399; margin-top: 8px; word-break: break-all; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s, transform .1s;
+    margin-top: 8px;
+  }
+  .btn:hover { opacity: .9; }
+  .btn:active { transform: scale(.99); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .loader {
+    display: none;
+    text-align: center;
+    padding: 24px;
+    color: #94a3b8;
+    font-size: .9rem;
+  }
+  .loader.active { display: block; }
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid #2d3148;
+    border-top-color: #60a5fa;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #result { display: none; }
+
+  .verdict-banner {
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .verdict-banner.confirmed { background: rgba(52,211,153,.12); border: 1px solid #34d399; color: #34d399; }
+  .verdict-banner.partial    { background: rgba(251,191,36,.1);  border: 1px solid #fbbf24; color: #fbbf24; }
+  .verdict-banner.not_found  { background: rgba(239,68,68,.1);   border: 1px solid #ef4444; color: #ef4444; }
+  .verdict-banner.error      { background: rgba(148,163,184,.1); border: 1px solid #64748b; color: #94a3b8; }
+  .verdict-icon { font-size: 2rem; }
+
+  .section-title {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #64748b;
+    margin: 20px 0 10px;
+  }
+
+  .match-item {
+    background: #161822;
+    border: 1px solid #2d3148;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+  .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .amount { font-size: 1.25rem; font-weight: 700; }
+  .badge {
+    font-size: .75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .badge.confirmed { background: rgba(52,211,153,.15); color: #34d399; }
+  .badge.partial    { background: rgba(251,191,36,.12); color: #fbbf24; }
+  .badge.not_found  { background: rgba(239,68,68,.12);  color: #ef4444; }
+
+  .match-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 500px) { .match-detail { grid-template-columns: 1fr; } }
+
+  .detail-box { background: #1e2130; border-radius: 6px; padding: 10px 12px; }
+  .detail-box .label { font-size: .7rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .detail-box .value { font-size: .85rem; color: #cbd5e1; }
+
+  .raw-section { margin-top: 16px; }
+  details summary { cursor: pointer; font-size: .8rem; color: #64748b; user-select: none; }
+  details summary:hover { color: #94a3b8; }
+  pre { background: #161822; border-radius: 6px; padding: 12px; font-size: .75rem; color: #94a3b8; overflow: auto; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+
+  .error-msg { color: #f87171; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.2); border-radius: 8px; padding: 14px 16px; font-size: .9rem; }
+
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat { background: #161822; border: 1px solid #2d3148; border-radius: 8px; padding: 10px 16px; font-size: .8rem; color: #94a3b8; }
+  .stat strong { display: block; font-size: 1.1rem; color: #e2e8f0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Верификатор чеков</h1>
+  <p class="subtitle">Загрузи чек или скрин перевода и банковскую выписку — система сравнит суммы и определит подлинность</p>
+
+  <div class="card">
+    <h2>Загрузка документов</h2>
+    <div class="upload-grid">
+      <div>
+        <div class="drop-zone" id="receiptZone">
+          <input type="file" id="receiptFile" accept="image/*,.pdf">
+          <div class="drop-icon">🧾</div>
+          <div class="drop-label">
+            <strong>Чек / Скрин перевода</strong>
+            Фото, скрин из Kaspi, Sberbank,<br>Swift и т.д.
+          </div>
+          <div class="file-name" id="receiptName"></div>
+        </div>
+      </div>
+      <div>
+        <div class="drop-zone" id="statementZone">
+          <input type="file" id="statementFile" accept="image/*,.pdf">
+          <div class="drop-icon">📄</div>
+          <div class="drop-label">
+            <strong>Банковская выписка</strong>
+            PDF или фото выписки<br>по счёту
+          </div>
+          <div class="file-name" id="statementName"></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn" id="verifyBtn" onclick="verify()">Проверить подлинность</button>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    Анализирую документы с помощью AI…<br>
+    <small style="color:#4b5563;margin-top:4px;display:block">Обычно занимает 15–30 секунд</small>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+function setupZone(zoneId, inputId, nameId) {
+  const zone = document.getElementById(zoneId);
+  const input = document.getElementById(inputId);
+  const name  = document.getElementById(nameId);
+
+  input.addEventListener('change', () => {
+    if (input.files[0]) {
+      name.textContent = input.files[0].name;
+      zone.classList.add('has-file');
+    }
+  });
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const dt = new DataTransfer();
+    dt.items.add(e.dataTransfer.files[0]);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change'));
+  });
+}
+
+setupZone('receiptZone', 'receiptFile', 'receiptName');
+setupZone('statementZone', 'statementFile', 'statementName');
+
+async function verify() {
+  const receipt   = document.getElementById('receiptFile').files[0];
+  const statement = document.getElementById('statementFile').files[0];
+
+  if (!receipt || !statement) {
+    alert('Загрузи оба файла: чек и выписку');
+    return;
+  }
+
+  const btn    = document.getElementById('verifyBtn');
+  const loader = document.getElementById('loader');
+  const result = document.getElementById('result');
+
+  btn.disabled = true;
+  loader.classList.add('active');
+  result.style.display = 'none';
+  result.innerHTML = '';
+
+  const fd = new FormData();
+  fd.append('receipt', receipt);
+  fd.append('statement', statement);
+
+  try {
+    const res  = await fetch('/api/verify', { method: 'POST', body: fd });
+    const data = await res.json();
+
+    if (!res.ok) {
+      result.innerHTML = `<div class="error-msg">Ошибка: ${data.detail || 'Неизвестная ошибка'}</div>`;
+      result.style.display = 'block';
+      return;
+    }
+
+    result.innerHTML = renderResult(data);
+    result.style.display = 'block';
+  } catch (e) {
+    result.innerHTML = `<div class="error-msg">Ошибка соединения: ${e.message}</div>`;
+    result.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    loader.classList.remove('active');
+  }
+}
+
+function fmt(amount, currency) {
+  if (amount == null) return '—';
+  const num = parseFloat(amount).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  return currency ? `${num} ${currency}` : num;
+}
+
+function renderResult(data) {
+  const cmp  = data.comparison;
+  const rcpt = data.receipt;
+  const stmt = data.statement;
+
+  let html = '';
+
+  // ---- verdict banner ----
+  const statusMap = {
+    confirmed: { cls: 'confirmed', icon: '✅', text: 'Платёж подтверждён' },
+    partial:   { cls: 'partial',   icon: '⚠️', text: 'Частичное совпадение' },
+    not_found: { cls: 'not_found', icon: '❌', text: 'Платёж НЕ найден в выписке' },
+    error:     { cls: 'error',     icon: '⚙️', text: 'Ошибка анализа' },
+  };
+  const s = statusMap[cmp.status] || statusMap.error;
+  html += `<div class="verdict-banner ${s.cls}">
+    <span class="verdict-icon">${s.icon}</span>
+    <div>
+      <div>${s.text}</div>
+      ${cmp.message ? `<div style="font-size:.85rem;font-weight:400;margin-top:2px;opacity:.8">${cmp.message}</div>` : ''}
+    </div>
+  </div>`;
+
+  if (cmp.status === 'error') {
+    return html;
+  }
+
+  // ---- stats ----
+  html += `<div class="stats">
+    <div class="stat"><strong>${(rcpt.transactions||[]).length}</strong>Транзакций в чеке</div>
+    <div class="stat"><strong>${cmp.statement_transactions_count || 0}</strong>Записей в выписке</div>
+    <div class="stat"><strong>${rcpt.source_type || '—'}</strong>Тип чека</div>
+  </div>`;
+
+  // ---- match results ----
+  if (cmp.results && cmp.results.length) {
+    html += `<div class="section-title">Результаты сравнения</div>`;
+
+    for (const r of cmp.results) {
+      const t     = r.receipt_transaction || {};
+      const match = r.matched_statement_transaction;
+      const bcls  = r.status || 'not_found';
+
+      html += `<div class="match-item">
+        <div class="match-header">
+          <span class="amount">${fmt(t.amount, t.currency)}</span>
+          <span class="badge ${bcls}">${r.verdict}</span>
+        </div>`;
+
+      html += `<div class="match-detail">
+        <div class="detail-box">
+          <div class="label">Из чека</div>
+          <div class="value">
+            ${t.date ? `📅 ${t.date}<br>` : ''}
+            ${t.sender ? `👤 ${t.sender}<br>` : ''}
+            ${t.description ? `📝 ${t.description}<br>` : ''}
+            ${t.reference ? `🔖 ${t.reference}` : ''}
+          </div>
+        </div>
+        <div class="detail-box">
+          <div class="label">${match ? 'Найдено в выписке' : 'В выписке не найдено'}</div>
+          <div class="value">${match ? `
+            ${match.amount != null ? `💰 ${fmt(match.amount, match.currency)}<br>` : ''}
+            ${match.date ? `📅 ${match.date}<br>` : ''}
+            ${match.description ? `📝 ${match.description}<br>` : ''}
+            ${match.reference ? `🔖 ${match.reference}` : ''}
+          ` : '<span style="color:#4b5563">—</span>'}</div>
+        </div>
+      </div></div>`;
+    }
+  }
+
+  // ---- raw data ----
+  html += `<div class="raw-section card">
+    <details>
+      <summary>Сырые данные от AI (для отладки)</summary>
+      <pre>${JSON.stringify({receipt: rcpt, statement: stmt}, null, 2)}</pre>
+    </details>
+  </div>`;
+
+  return html;
+}
+</script>
+</body>
+</html>
