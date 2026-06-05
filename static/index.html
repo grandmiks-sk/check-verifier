@@ -15,7 +15,7 @@
     padding: 24px 16px;
   }
 
-  .container { max-width: 900px; margin: 0 auto; }
+  .container { max-width: 960px; margin: 0 auto; }
 
   h1 {
     font-size: 1.75rem;
@@ -35,29 +35,115 @@
     padding: 24px;
     margin-bottom: 20px;
   }
+  .card h2 { font-size: .85rem; font-weight: 600; color: #64748b; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .06em; }
 
-  .card h2 { font-size: 1rem; font-weight: 600; color: #94a3b8; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .05em; }
-
-  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 600px) { .upload-grid { grid-template-columns: 1fr; } }
 
+  /* Drop zone */
   .drop-zone {
     border: 2px dashed #374151;
     border-radius: 10px;
-    padding: 28px 16px;
+    padding: 20px 16px;
     text-align: center;
     cursor: pointer;
     transition: border-color .2s, background .2s;
     position: relative;
+    min-height: 120px;
   }
-  .drop-zone:hover, .drop-zone.drag-over { border-color: #60a5fa; background: rgba(96,165,250,.06); }
-  .drop-zone.has-file { border-color: #34d399; background: rgba(52,211,153,.06); }
+  .drop-zone:hover  { border-color: #60a5fa; background: rgba(96,165,250,.05); }
+  .drop-zone.drag-over { border-color: #60a5fa; background: rgba(96,165,250,.08); }
+  .drop-zone.has-file  { border-color: #34d399; background: rgba(52,211,153,.05); }
   .drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-  .drop-icon { font-size: 2rem; margin-bottom: 8px; }
-  .drop-label { font-size: 0.85rem; color: #64748b; }
-  .drop-label strong { display: block; color: #cbd5e1; margin-bottom: 4px; font-size: 0.95rem; }
-  .file-name { font-size: 0.8rem; color: #34d399; margin-top: 8px; word-break: break-all; }
+  .drop-icon { font-size: 1.8rem; margin-bottom: 6px; }
+  .drop-title { font-size: .95rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+  .drop-hint  { font-size: .78rem; color: #64748b; }
+
+  /* Preview grid для чеков */
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .preview-item {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background: #161822;
+    border: 1px solid #2d3148;
+  }
+  .preview-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .preview-item .remove-btn {
+    position: absolute;
+    top: 2px; right: 2px;
+    background: rgba(0,0,0,.7);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .preview-item .file-label {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: rgba(0,0,0,.6);
+    font-size: .6rem;
+    color: #94a3b8;
+    padding: 2px 4px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .preview-item.pdf-item {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    gap: 2px;
+  }
+
+  .add-more-btn {
+    border: 1px dashed #374151;
+    border-radius: 6px;
+    background: transparent;
+    color: #60a5fa;
+    font-size: .8rem;
+    cursor: pointer;
+    padding: 6px;
+    width: 100%;
+    margin-top: 8px;
+    transition: background .2s;
+    position: relative;
+  }
+  .add-more-btn:hover { background: rgba(96,165,250,.08); }
+  .add-more-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+  .count-badge {
+    display: inline-block;
+    background: rgba(96,165,250,.15);
+    color: #60a5fa;
+    font-size: .7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 6px;
+  }
+
+  /* Statement zone */
+  .statement-name {
+    font-size: .78rem;
+    color: #34d399;
+    margin-top: 8px;
+    word-break: break-all;
+    text-align: left;
+  }
 
   .btn {
     width: 100%;
@@ -69,20 +155,13 @@
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: opacity .2s, transform .1s;
+    transition: opacity .2s;
     margin-top: 8px;
   }
   .btn:hover { opacity: .9; }
-  .btn:active { transform: scale(.99); }
-  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
 
-  .loader {
-    display: none;
-    text-align: center;
-    padding: 24px;
-    color: #94a3b8;
-    font-size: .9rem;
-  }
+  .loader { display: none; text-align: center; padding: 24px; color: #94a3b8; font-size: .9rem; }
   .loader.active { display: block; }
   .spinner {
     width: 36px; height: 36px;
@@ -98,145 +177,184 @@
 
   .verdict-banner {
     border-radius: 10px;
-    padding: 20px 24px;
+    padding: 18px 22px;
     margin-bottom: 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    font-size: 1.1rem;
+    gap: 14px;
+    font-size: 1.05rem;
     font-weight: 600;
   }
-  .verdict-banner.confirmed { background: rgba(52,211,153,.12); border: 1px solid #34d399; color: #34d399; }
-  .verdict-banner.partial    { background: rgba(251,191,36,.1);  border: 1px solid #fbbf24; color: #fbbf24; }
-  .verdict-banner.not_found  { background: rgba(239,68,68,.1);   border: 1px solid #ef4444; color: #ef4444; }
-  .verdict-banner.error      { background: rgba(148,163,184,.1); border: 1px solid #64748b; color: #94a3b8; }
-  .verdict-icon { font-size: 2rem; }
+  .verdict-banner.confirmed { background: rgba(52,211,153,.1);  border: 1px solid #34d399; color: #34d399; }
+  .verdict-banner.partial   { background: rgba(251,191,36,.08); border: 1px solid #fbbf24; color: #fbbf24; }
+  .verdict-banner.not_found { background: rgba(239,68,68,.08);  border: 1px solid #ef4444; color: #ef4444; }
+  .verdict-banner.error     { background: rgba(148,163,184,.08);border: 1px solid #64748b; color: #94a3b8; }
+  .verdict-icon { font-size: 1.8rem; }
 
-  .section-title {
-    font-size: .8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    color: #64748b;
-    margin: 20px 0 10px;
-  }
+  .section-title { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #64748b; margin: 20px 0 10px; }
+
+  .receipt-block { margin-bottom: 24px; }
+  .receipt-label { font-size: .8rem; color: #94a3b8; margin-bottom: 8px; }
 
   .match-item {
     background: #161822;
     border: 1px solid #2d3148;
     border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 10px;
+    padding: 14px;
+    margin-bottom: 8px;
   }
-  .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-  .amount { font-size: 1.25rem; font-weight: 700; }
-  .badge {
-    font-size: .75rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 20px;
-  }
-  .badge.confirmed { background: rgba(52,211,153,.15); color: #34d399; }
-  .badge.partial    { background: rgba(251,191,36,.12); color: #fbbf24; }
-  .badge.not_found  { background: rgba(239,68,68,.12);  color: #ef4444; }
+  .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+  .amount { font-size: 1.15rem; font-weight: 700; }
+  .badge { font-size: .72rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .badge.confirmed { background: rgba(52,211,153,.12); color: #34d399; }
+  .badge.partial   { background: rgba(251,191,36,.1);  color: #fbbf24; }
+  .badge.not_found { background: rgba(239,68,68,.1);   color: #ef4444; }
 
   .match-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   @media (max-width: 500px) { .match-detail { grid-template-columns: 1fr; } }
-
   .detail-box { background: #1e2130; border-radius: 6px; padding: 10px 12px; }
-  .detail-box .label { font-size: .7rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
-  .detail-box .value { font-size: .85rem; color: #cbd5e1; }
+  .detail-box .label { font-size: .68rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .detail-box .value { font-size: .82rem; color: #cbd5e1; line-height: 1.5; }
 
-  .raw-section { margin-top: 16px; }
-  details summary { cursor: pointer; font-size: .8rem; color: #64748b; user-select: none; }
+  .raw-section { margin-top: 12px; }
+  details summary { cursor: pointer; font-size: .78rem; color: #64748b; }
   details summary:hover { color: #94a3b8; }
-  pre { background: #161822; border-radius: 6px; padding: 12px; font-size: .75rem; color: #94a3b8; overflow: auto; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+  pre { background: #161822; border-radius: 6px; padding: 10px; font-size: .72rem; color: #94a3b8; overflow: auto; margin-top: 6px; white-space: pre-wrap; word-break: break-word; max-height: 300px; }
 
-  .error-msg { color: #f87171; background: rgba(239,68,68,.08); border: 1px solid rgba(239,68,68,.2); border-radius: 8px; padding: 14px 16px; font-size: .9rem; }
+  .error-msg { color: #f87171; background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.2); border-radius: 8px; padding: 12px 16px; font-size: .88rem; }
 
-  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .stat { background: #161822; border: 1px solid #2d3148; border-radius: 8px; padding: 10px 16px; font-size: .8rem; color: #94a3b8; }
-  .stat strong { display: block; font-size: 1.1rem; color: #e2e8f0; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat { background: #161822; border: 1px solid #2d3148; border-radius: 8px; padding: 8px 14px; font-size: .78rem; color: #94a3b8; }
+  .stat strong { display: block; font-size: 1rem; color: #e2e8f0; }
+
+  .divider { border: none; border-top: 1px solid #2d3148; margin: 20px 0; }
 </style>
 </head>
 <body>
 <div class="container">
   <h1>Верификатор чеков</h1>
-  <p class="subtitle">Загрузи чек или скрин перевода и банковскую выписку — система сравнит суммы и определит подлинность</p>
+  <p class="subtitle">Загрузи один или несколько чеков/скринов и банковскую выписку — AI сравнит суммы и даты</p>
 
   <div class="card">
-    <h2>Загрузка документов</h2>
-    <div class="upload-grid">
-      <div>
-        <div class="drop-zone" id="receiptZone">
-          <input type="file" id="receiptFile" accept="image/*,.pdf">
-          <div class="drop-icon">🧾</div>
-          <div class="drop-label">
-            <strong>Чек / Скрин перевода</strong>
-            Фото, скрин из Kaspi, Sberbank,<br>Swift и т.д.
-          </div>
-          <div class="file-name" id="receiptName"></div>
-        </div>
-      </div>
-      <div>
-        <div class="drop-zone" id="statementZone">
-          <input type="file" id="statementFile" accept="image/*,.pdf">
-          <div class="drop-icon">📄</div>
-          <div class="drop-label">
-            <strong>Банковская выписка</strong>
-            PDF или фото выписки<br>по счёту
-          </div>
-          <div class="file-name" id="statementName"></div>
-        </div>
-      </div>
+    <h2>1. Чеки и скрины переводов <span class="count-badge" id="receiptCount">0</span></h2>
+
+    <div class="drop-zone" id="receiptZone">
+      <input type="file" id="receiptFile" accept="image/*,.pdf" multiple>
+      <div class="drop-icon">🧾</div>
+      <div class="drop-title">Перетащи или нажми для выбора</div>
+      <div class="drop-hint">Kaspi, Halyk, Сбербанк и др. · JPG, PNG, PDF · Можно несколько</div>
     </div>
-    <button class="btn" id="verifyBtn" onclick="verify()">Проверить подлинность</button>
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <button class="add-more-btn" id="addMoreBtn" style="display:none">
+      <input type="file" id="addMoreFile" accept="image/*,.pdf" multiple>
+      + Добавить ещё чеки
+    </button>
   </div>
+
+  <div class="card">
+    <h2>2. Банковская выписка</h2>
+    <div class="drop-zone" id="statementZone">
+      <input type="file" id="statementFile" accept="image/*,.pdf">
+      <div class="drop-icon">📄</div>
+      <div class="drop-title">Выписка по счёту</div>
+      <div class="drop-hint">PDF или фото выписки из Kaspi / Halyk</div>
+    </div>
+    <div class="statement-name" id="statementName"></div>
+  </div>
+
+  <button class="btn" id="verifyBtn" onclick="verify()">Проверить подлинность</button>
 
   <div class="loader" id="loader">
     <div class="spinner"></div>
-    Анализирую документы с помощью AI…<br>
-    <small style="color:#4b5563;margin-top:4px;display:block">Обычно занимает 15–30 секунд</small>
+    <span id="loaderText">Анализирую документы…</span><br>
+    <small style="color:#4b5563;margin-top:4px;display:block">Обычно занимает 15–30 секунд на каждый чек</small>
   </div>
 
   <div id="result"></div>
 </div>
 
 <script>
-function setupZone(zoneId, inputId, nameId) {
-  const zone = document.getElementById(zoneId);
-  const input = document.getElementById(inputId);
-  const name  = document.getElementById(nameId);
+// ---------- файлы ----------
+let receiptFiles = []; // массив File объектов
 
-  input.addEventListener('change', () => {
-    if (input.files[0]) {
-      name.textContent = input.files[0].name;
-      zone.classList.add('has-file');
+function renderPreviews() {
+  const grid = document.getElementById('previewGrid');
+  const addBtn = document.getElementById('addMoreBtn');
+  const badge = document.getElementById('receiptCount');
+
+  badge.textContent = receiptFiles.length;
+  addBtn.style.display = receiptFiles.length > 0 ? 'block' : 'none';
+
+  grid.innerHTML = '';
+  receiptFiles.forEach((file, i) => {
+    const item = document.createElement('div');
+    item.className = 'preview-item';
+
+    if (file.type === 'application/pdf') {
+      item.classList.add('pdf-item');
+      item.innerHTML = `<span>📄</span><span class="file-label">${file.name}</span>`;
+    } else {
+      const url = URL.createObjectURL(file);
+      item.innerHTML = `<img src="${url}" alt="${file.name}"><span class="file-label">${file.name}</span>`;
     }
+
+    const rm = document.createElement('button');
+    rm.className = 'remove-btn';
+    rm.textContent = '×';
+    rm.onclick = (e) => { e.stopPropagation(); receiptFiles.splice(i, 1); renderPreviews(); };
+    item.appendChild(rm);
+    grid.appendChild(item);
   });
-  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
-  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
-  zone.addEventListener('drop', e => {
-    e.preventDefault();
-    zone.classList.remove('drag-over');
-    const dt = new DataTransfer();
-    dt.items.add(e.dataTransfer.files[0]);
-    input.files = dt.files;
-    input.dispatchEvent(new Event('change'));
-  });
+
+  const zone = document.getElementById('receiptZone');
+  zone.classList.toggle('has-file', receiptFiles.length > 0);
 }
 
-setupZone('receiptZone', 'receiptFile', 'receiptName');
-setupZone('statementZone', 'statementFile', 'statementName');
-
-async function verify() {
-  const receipt   = document.getElementById('receiptFile').files[0];
-  const statement = document.getElementById('statementFile').files[0];
-
-  if (!receipt || !statement) {
-    alert('Загрузи оба файла: чек и выписку');
-    return;
+function addFiles(fileList) {
+  for (const f of fileList) {
+    if (!receiptFiles.find(x => x.name === f.name && x.size === f.size)) {
+      receiptFiles.push(f);
+    }
   }
+  renderPreviews();
+}
+
+// Главная зона чеков
+const receiptZone = document.getElementById('receiptZone');
+const receiptInput = document.getElementById('receiptFile');
+receiptInput.addEventListener('change', () => { addFiles(receiptInput.files); receiptInput.value = ''; });
+receiptZone.addEventListener('dragover', e => { e.preventDefault(); receiptZone.classList.add('drag-over'); });
+receiptZone.addEventListener('dragleave', () => receiptZone.classList.remove('drag-over'));
+receiptZone.addEventListener('drop', e => { e.preventDefault(); receiptZone.classList.remove('drag-over'); addFiles(e.dataTransfer.files); });
+
+// Кнопка "добавить ещё"
+const addMoreInput = document.getElementById('addMoreFile');
+addMoreInput.addEventListener('change', () => { addFiles(addMoreInput.files); addMoreInput.value = ''; });
+
+// Выписка
+const statementZone = document.getElementById('statementZone');
+const statementInput = document.getElementById('statementFile');
+const statementName  = document.getElementById('statementName');
+statementInput.addEventListener('change', () => {
+  if (statementInput.files[0]) {
+    statementName.textContent = '📎 ' + statementInput.files[0].name;
+    statementZone.classList.add('has-file');
+  }
+});
+statementZone.addEventListener('dragover', e => { e.preventDefault(); statementZone.classList.add('drag-over'); });
+statementZone.addEventListener('dragleave', () => statementZone.classList.remove('drag-over'));
+statementZone.addEventListener('drop', e => {
+  e.preventDefault(); statementZone.classList.remove('drag-over');
+  const dt = new DataTransfer(); dt.items.add(e.dataTransfer.files[0]);
+  statementInput.files = dt.files; statementInput.dispatchEvent(new Event('change'));
+});
+
+// ---------- верификация ----------
+async function verify() {
+  if (receiptFiles.length === 0) { alert('Добавь хотя бы один чек или скрин'); return; }
+  if (!statementInput.files[0])  { alert('Загрузи банковскую выписку'); return; }
 
   const btn    = document.getElementById('verifyBtn');
   const loader = document.getElementById('loader');
@@ -247,45 +365,87 @@ async function verify() {
   result.style.display = 'none';
   result.innerHTML = '';
 
-  const fd = new FormData();
-  fd.append('receipt', receipt);
-  fd.append('statement', statement);
+  const allResults = [];
 
-  try {
-    const res  = await fetch('/api/verify', { method: 'POST', body: fd });
-    const data = await res.json();
+  for (let i = 0; i < receiptFiles.length; i++) {
+    document.getElementById('loaderText').textContent =
+      `Анализирую чек ${i + 1} из ${receiptFiles.length}: ${receiptFiles[i].name}`;
 
-    if (!res.ok) {
-      result.innerHTML = `<div class="error-msg">Ошибка: ${data.detail || 'Неизвестная ошибка'}</div>`;
-      result.style.display = 'block';
-      return;
+    const fd = new FormData();
+    fd.append('receipt', receiptFiles[i]);
+    fd.append('statement', statementInput.files[0]);
+
+    try {
+      const res  = await fetch('/api/verify', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        allResults.push({ file: receiptFiles[i].name, error: data.detail || 'Неизвестная ошибка' });
+      } else {
+        allResults.push({ file: receiptFiles[i].name, data });
+      }
+    } catch (e) {
+      allResults.push({ file: receiptFiles[i].name, error: e.message });
     }
-
-    result.innerHTML = renderResult(data);
-    result.style.display = 'block';
-  } catch (e) {
-    result.innerHTML = `<div class="error-msg">Ошибка соединения: ${e.message}</div>`;
-    result.style.display = 'block';
-  } finally {
-    btn.disabled = false;
-    loader.classList.remove('active');
   }
+
+  result.innerHTML = renderAllResults(allResults);
+  result.style.display = 'block';
+  btn.disabled = false;
+  loader.classList.remove('active');
 }
 
+// ---------- рендер ----------
 function fmt(amount, currency) {
   if (amount == null) return '—';
-  const num = parseFloat(amount).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
-  return currency ? `${num} ${currency}` : num;
+  return parseFloat(amount).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + (currency ? ' ' + currency : '');
 }
 
-function renderResult(data) {
+function renderAllResults(allResults) {
+  if (allResults.length === 1) {
+    const r = allResults[0];
+    return r.error
+      ? `<div class="error-msg">Ошибка (${r.file}): ${r.error}</div>`
+      : renderSingle(r.data, r.file);
+  }
+
+  // Несколько чеков — общая сводка + детали
+  const ok  = allResults.filter(r => !r.error && r.data?.comparison?.status === 'confirmed').length;
+  const bad = allResults.filter(r => !r.error && r.data?.comparison?.status === 'not_found').length;
+  const err = allResults.filter(r => r.error).length;
+  const total = allResults.length;
+
+  const overallStatus = ok === total ? 'confirmed' : bad > 0 || err > 0 ? 'not_found' : 'partial';
+  const icons = { confirmed: '✅', partial: '⚠️', not_found: '❌' };
+
+  let html = `<div class="verdict-banner ${overallStatus}">
+    <span class="verdict-icon">${icons[overallStatus]}</span>
+    <div>
+      <div>Проверено чеков: ${total}</div>
+      <div style="font-size:.85rem;font-weight:400;margin-top:2px;opacity:.85">
+        ✅ Подтверждено: ${ok} &nbsp;·&nbsp; ❌ Не найдено: ${bad} &nbsp;·&nbsp; ⚠️ Ошибок: ${err}
+      </div>
+    </div>
+  </div>`;
+
+  allResults.forEach((r, i) => {
+    html += `<div class="card">
+      <h2>Чек ${i + 1} — ${r.file}</h2>`;
+    if (r.error) {
+      html += `<div class="error-msg">${r.error}</div>`;
+    } else {
+      html += renderSingle(r.data, null, true);
+    }
+    html += `</div>`;
+  });
+
+  return html;
+}
+
+function renderSingle(data, filename, compact = false) {
   const cmp  = data.comparison;
   const rcpt = data.receipt;
   const stmt = data.statement;
 
-  let html = '';
-
-  // ---- verdict banner ----
   const statusMap = {
     confirmed: { cls: 'confirmed', icon: '✅', text: 'Платёж подтверждён' },
     partial:   { cls: 'partial',   icon: '⚠️', text: 'Частичное совпадение' },
@@ -293,67 +453,70 @@ function renderResult(data) {
     error:     { cls: 'error',     icon: '⚙️', text: 'Ошибка анализа' },
   };
   const s = statusMap[cmp.status] || statusMap.error;
-  html += `<div class="verdict-banner ${s.cls}">
-    <span class="verdict-icon">${s.icon}</span>
-    <div>
-      <div>${s.text}</div>
-      ${cmp.message ? `<div style="font-size:.85rem;font-weight:400;margin-top:2px;opacity:.8">${cmp.message}</div>` : ''}
-    </div>
-  </div>`;
 
-  if (cmp.status === 'error') {
-    return html;
+  let html = '';
+
+  if (!compact) {
+    html += `<div class="verdict-banner ${s.cls}">
+      <span class="verdict-icon">${s.icon}</span>
+      <div>
+        <div>${s.text}</div>
+        ${cmp.message ? `<div style="font-size:.85rem;font-weight:400;margin-top:2px;opacity:.8">${cmp.message}</div>` : ''}
+      </div>
+    </div>`;
+
+    html += `<div class="stats">
+      <div class="stat"><strong>${(rcpt.transactions||[]).length}</strong>Транзакций в чеке</div>
+      <div class="stat"><strong>${cmp.statement_transactions_count || 0}</strong>Записей в выписке</div>
+      <div class="stat"><strong>${rcpt.source_type || '—'}</strong>Тип документа</div>
+    </div>`;
+  } else {
+    // компактный вердикт
+    html += `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <span style="font-size:1.4rem">${s.icon}</span>
+      <span class="badge ${s.cls}" style="font-size:.8rem;padding:4px 12px">${s.text}</span>
+    </div>`;
   }
 
-  // ---- stats ----
-  html += `<div class="stats">
-    <div class="stat"><strong>${(rcpt.transactions||[]).length}</strong>Транзакций в чеке</div>
-    <div class="stat"><strong>${cmp.statement_transactions_count || 0}</strong>Записей в выписке</div>
-    <div class="stat"><strong>${rcpt.source_type || '—'}</strong>Тип чека</div>
-  </div>`;
+  if (cmp.status === 'error') return html;
 
-  // ---- match results ----
-  if (cmp.results && cmp.results.length) {
-    html += `<div class="section-title">Результаты сравнения</div>`;
-
+  if (cmp.results?.length) {
+    if (!compact) html += `<div class="section-title">Детали сравнения</div>`;
     for (const r of cmp.results) {
-      const t     = r.receipt_transaction || {};
-      const match = r.matched_statement_transaction;
-      const bcls  = r.status || 'not_found';
-
+      const t = r.receipt_transaction || {};
+      const m = r.matched_statement_transaction;
       html += `<div class="match-item">
         <div class="match-header">
           <span class="amount">${fmt(t.amount, t.currency)}</span>
-          <span class="badge ${bcls}">${r.verdict}</span>
-        </div>`;
-
-      html += `<div class="match-detail">
-        <div class="detail-box">
-          <div class="label">Из чека</div>
-          <div class="value">
-            ${t.date ? `📅 ${t.date}<br>` : ''}
-            ${t.sender ? `👤 ${t.sender}<br>` : ''}
-            ${t.description ? `📝 ${t.description}<br>` : ''}
-            ${t.reference ? `🔖 ${t.reference}` : ''}
+          <span class="badge ${r.status}">${r.verdict}</span>
+        </div>
+        <div class="match-detail">
+          <div class="detail-box">
+            <div class="label">Из чека</div>
+            <div class="value">
+              ${t.date        ? `📅 ${t.date}<br>`        : ''}
+              ${t.sender      ? `👤 ${t.sender}<br>`      : ''}
+              ${t.description ? `📝 ${t.description}<br>` : ''}
+              ${t.reference   ? `🔖 ${t.reference}`       : ''}
+            </div>
+          </div>
+          <div class="detail-box">
+            <div class="label">${m ? 'Найдено в выписке' : 'В выписке не найдено'}</div>
+            <div class="value">${m ? `
+              ${m.amount      != null  ? `💰 ${fmt(m.amount, m.currency)}<br>` : ''}
+              ${m.date                 ? `📅 ${m.date}<br>`        : ''}
+              ${m.description          ? `📝 ${m.description}<br>` : ''}
+              ${m.reference            ? `🔖 ${m.reference}`       : ''}
+            ` : '<span style="color:#4b5563">—</span>'}</div>
           </div>
         </div>
-        <div class="detail-box">
-          <div class="label">${match ? 'Найдено в выписке' : 'В выписке не найдено'}</div>
-          <div class="value">${match ? `
-            ${match.amount != null ? `💰 ${fmt(match.amount, match.currency)}<br>` : ''}
-            ${match.date ? `📅 ${match.date}<br>` : ''}
-            ${match.description ? `📝 ${match.description}<br>` : ''}
-            ${match.reference ? `🔖 ${match.reference}` : ''}
-          ` : '<span style="color:#4b5563">—</span>'}</div>
-        </div>
-      </div></div>`;
+      </div>`;
     }
   }
 
-  // ---- raw data ----
-  html += `<div class="raw-section card">
+  html += `<div class="raw-section">
     <details>
-      <summary>Сырые данные от AI (для отладки)</summary>
+      <summary>Сырые данные AI</summary>
       <pre>${JSON.stringify({receipt: rcpt, statement: stmt}, null, 2)}</pre>
     </details>
   </div>`;
